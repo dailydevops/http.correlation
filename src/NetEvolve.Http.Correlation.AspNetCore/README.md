@@ -95,6 +95,16 @@ public class MyService
 - `NetEvolve.Http.Correlation.Abstractions`
 - `Microsoft.AspNetCore.App` (Framework Reference)
 
+## Further reading
+
+- [Structured Logging That Survives Production](https://daily-devops.net/posts/ilogger-structured-logging-patterns-after-the-fail/): correlation IDs as part of structured logging
+
 ## License
 
 Licensed under the MIT License. See [LICENSE](https://github.com/dailydevops/http.correlation/blob/main/LICENSE) for details.
+
+---
+
+> [!NOTE]
+> **Made with ❤️ by the NetEvolve Team**
+> Visit us at [https://daily-devops.net](https://daily-devops.net) for more information about our services and solutions.
