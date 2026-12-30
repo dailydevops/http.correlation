@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using NetEvolve.Http.Correlation.Abstractions;
 using static CorrelationConstants;
 
@@ -33,20 +34,23 @@ internal sealed class HttpCorrelationMiddleware
 
         context.TraceIdentifier = correlationId;
 
-        // Static callback with explicit state: no closure and delegate allocation per request.
-        context.Response.OnStarting(
-            static state =>
-            {
-                var (response, headerName, id) = ((HttpResponse, string, string))state;
-                if (!response.Headers.ContainsKey(headerName))
+        if (IncludeResponseHeader(context))
+        {
+            // Static callback with explicit state: no closure and delegate allocation per request.
+            context.Response.OnStarting(
+                static state =>
                 {
-                    response.Headers.Append(headerName, id);
-                }
+                    var (response, headerName, id) = ((HttpResponse, string, string))state;
+                    if (!response.Headers.ContainsKey(headerName))
+                    {
+                        response.Headers.Append(headerName, id);
+                    }
 
-                return Task.CompletedTask;
-            },
-            (context.Response, usedHeaderName, correlationId)
-        );
+                    return Task.CompletedTask;
+                },
+                (context.Response, usedHeaderName, correlationId)
+            );
+        }
 
         var accessor = context.RequestServices.GetService<IHttpCorrelationAccessor>()!;
         accessor.HeaderName = usedHeaderName;
@@ -61,6 +65,9 @@ internal sealed class HttpCorrelationMiddleware
             await _next(context).ConfigureAwait(false);
         }
     }
+
+    private static bool IncludeResponseHeader(HttpContext context) =>
+        context.RequestServices.GetService<IOptions<HttpCorrelationOptions>>()?.Value.IncludeResponseHeader ?? true;
 
     private static string GeneratedId(HttpContext context) =>
         context.RequestServices.GetService<IHttpCorrelationIdProvider>()?.GenerateId() ?? context.TraceIdentifier;

@@ -83,6 +83,15 @@ public class MyService
 }
 ```
 
+### Disabling the Response Header
+
+The correlation ID is added to the response headers by default. It can be turned off, for example if a gateway
+must not expose it:
+
+```csharp
+builder.Services.AddHttpCorrelation(options => options.IncludeResponseHeader = false);
+```
+
 ### Incoming Correlation ID Validation
 
 Incoming values of `X-Correlation-ID` and `X-Request-ID` are only accepted if they are not blank, at most 256

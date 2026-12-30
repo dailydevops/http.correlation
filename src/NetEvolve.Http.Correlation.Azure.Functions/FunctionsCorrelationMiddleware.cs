@@ -9,6 +9,7 @@ using Microsoft.Azure.Functions.Worker.Http;
 using Microsoft.Azure.Functions.Worker.Middleware;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using NetEvolve.Http.Correlation.Abstractions;
 using static NetEvolve.Http.Correlation.CorrelationConstants;
 
@@ -55,12 +56,19 @@ internal sealed class FunctionsCorrelationMiddleware : IFunctionsWorkerMiddlewar
 
             // Add correlation ID to response headers after function execution
             var httpResponseData = context.GetInvocationResult().Value as HttpResponseData;
-            if (httpResponseData is not null && !httpResponseData.Headers.Contains(usedHeaderName))
+            if (
+                httpResponseData is not null
+                && IncludeResponseHeader(context)
+                && !httpResponseData.Headers.Contains(usedHeaderName)
+            )
             {
                 httpResponseData.Headers.Add(usedHeaderName, correlationId);
             }
         }
     }
+
+    private static bool IncludeResponseHeader(FunctionContext context) =>
+        context.InstanceServices.GetService<IOptions<HttpCorrelationOptions>>()?.Value.IncludeResponseHeader ?? true;
 
     private static string GeneratedId(FunctionContext context) =>
         context.InstanceServices.GetService<IHttpCorrelationIdProvider>()?.GenerateId() ?? context.InvocationId;
