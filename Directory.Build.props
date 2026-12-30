@@ -14,4 +14,7 @@
     <PackageReleaseNotes>$(PackageProjectUrl)/releases</PackageReleaseNotes>
     <PackageTags>http;tracking;correlation;request id;</PackageTags>
   </PropertyGroup>
+  <PropertyGroup>
+    <DisableRecommendedPackage>Meziantou.Analyzer</DisableRecommendedPackage>
+  </PropertyGroup>
 </Project>
