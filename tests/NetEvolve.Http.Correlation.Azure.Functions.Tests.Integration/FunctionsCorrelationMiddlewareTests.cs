@@ -278,4 +278,20 @@ public class FunctionsCorrelationMiddlewareTests : TestBase
             _ = await Assert.That(result.HeaderName).IsEqualTo(CorrelationConstants.HeaderName2);
         }
     }
+
+    [Test]
+    [Arguments("bad\u007Fvalue")]
+    [Arguments("bad\tvalue")]
+    [Arguments("bad-ümlaut")]
+    [Arguments(null)]
+    public async Task UseHttpCorrelation_WithInvalidHeaderValue_GeneratesNewId(string? invalidId)
+    {
+        // null stands for an overlong value
+        invalidId ??= new string('a', 257);
+
+        var result = await RunAsync(requestSetup: req => req.Headers.Add(CorrelationConstants.HeaderName1, invalidId))
+            .ConfigureAwait(false);
+
+        _ = await Assert.That(result.CorrelationId).IsNotEqualTo(invalidId);
+    }
 }

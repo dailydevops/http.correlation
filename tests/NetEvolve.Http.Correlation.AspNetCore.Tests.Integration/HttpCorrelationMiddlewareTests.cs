@@ -239,4 +239,55 @@ public class HttpCorrelationMiddlewareTests : TestBase
 
         _ = await Assert.That(body).IsEqualTo(expected);
     }
+
+    [Test]
+    [Arguments("bad\r\nX-Evil: 1")]
+    [Arguments("bad\tvalue")]
+    [Arguments("bad-ümlaut")]
+    [Arguments(null)]
+    public async Task UseHttpCorrelation_WithInvalidHeaderValue_GeneratesNewId(
+        string? invalidId,
+        CancellationToken cancellationToken = default
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        // null stands for an overlong value
+        invalidId ??= new string('a', 257);
+
+        var result = await RunAsync(
+                requestConfiguration: request => request.Headers[CorrelationConstants.HeaderName1] = invalidId,
+                requestPath: InvokePath,
+                cancellationToken: cancellationToken
+            )
+            .ConfigureAwait(false);
+
+        var body = await result.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+
+        using (Assert.Multiple())
+        {
+            _ = await Assert.That(body).IsNotEmpty();
+            _ = await Assert.That(body).IsNotEqualTo(invalidId);
+        }
+    }
+
+    [Test]
+    public async Task UseHttpCorrelation_WithHeaderValueAtMaxLength_IsAccepted(
+        CancellationToken cancellationToken = default
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var correlationId = new string('a', 256);
+        var result = await RunAsync(
+                requestConfiguration: request => request.Headers[CorrelationConstants.HeaderName1] = correlationId,
+                requestPath: InvokePath,
+                cancellationToken: cancellationToken
+            )
+            .ConfigureAwait(false);
+
+        var body = await result.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+
+        _ = await Assert.That(body).IsEqualTo(correlationId);
+    }
 }
