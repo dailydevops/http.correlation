@@ -5,8 +5,10 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 using NetEvolve.Http.Correlation;
+using NetEvolve.Http.Correlation.Abstractions;
 using TUnit.Assertions.Extensions;
 using TUnit.Core;
 
@@ -186,6 +188,18 @@ public class FunctionsCorrelationMiddlewareTests : TestBase
             _ = await Assert.That(result.NextCalled).IsTrue();
             _ = await Assert.That(Guid.TryParseExact(result.CorrelationId, "N", out _)).IsTrue();
         }
+    }
+
+    [Test]
+    public async Task UseHttpCorrelation_ProviderRemoved_FallsBackToInvocationId()
+    {
+        var result = await RunAsync(
+                correlationBuilder: b => b.Services.RemoveAll<IHttpCorrelationIdProvider>(),
+                requestSetup: _ => { }
+            )
+            .ConfigureAwait(false);
+
+        _ = await Assert.That(result.CorrelationId).IsEqualTo("test-invocation-id");
     }
 
     [Test]
