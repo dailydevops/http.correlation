@@ -1,6 +1,8 @@
 ﻿namespace NetEvolve.Http.Correlation.Azure.Functions.Tests.Integration;
 
 using System;
+using System.Collections.Immutable;
+using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Azure.Functions.Worker.Http;
@@ -21,7 +23,8 @@ public abstract class TestBase
         Action<IHttpCorrelationBuilder>? correlationBuilder = null,
         Action<IServiceCollection>? serviceBuilder = null,
         Action<TestHttpRequestData>? requestSetup = null,
-        Action<HttpResponseData>? responseSetup = null
+        Action<HttpResponseData>? responseSetup = null,
+        bool multiOutput = false
     )
     {
         var services = new ServiceCollection().AddLogging();
@@ -69,13 +72,40 @@ public abstract class TestBase
                         // The function's HTTP response, which the middleware decorates with the correlation header.
                         response = new TestHttpResponseData(ctx);
                         responseSetup?.Invoke(response);
-                        ctx.GetInvocationResult().Value = response;
+                        SetResult(ctx, response, multiOutput);
                     }
 
                     return Task.CompletedTask;
                 }
             }
         }
+    }
+
+    private sealed record MultiOutput(HttpResponseData HttpResponse);
+
+    private static void SetResult(FunctionContext context, HttpResponseData response, bool multiOutput)
+    {
+        if (!multiOutput)
+        {
+            context.GetInvocationResult().Value = response;
+            return;
+        }
+
+        // Mirrors the worker: the result is the POCO, its HTTP property is exposed as output binding.
+        context.GetInvocationResult().Value = new MultiOutput(response);
+        context.GetOutputBindings<HttpResponseData>().Single().Value = response;
+    }
+
+    private static void SetupHttpOutputBinding(Mock<FunctionContext> context)
+    {
+        var binding = BindingMetadata.Mock();
+        _ = binding.Type.Returns("http");
+
+        var definition = FunctionDefinition.Mock();
+        _ = definition.OutputBindings.Returns(
+            ImmutableDictionary<string, BindingMetadata>.Empty.Add("HttpResponse", binding.Object)
+        );
+        _ = context.FunctionDefinition.Returns(definition.Object);
     }
 
     private static void SetupFeatures(Mock<FunctionContext> context, Action<TestHttpRequestData>? requestSetup)
@@ -116,5 +146,7 @@ public abstract class TestBase
 #pragma warning restore CA2012
 
         _ = features.Get<IHttpRequestDataFeature>().Returns(httpRequestDataFeature);
+        // Every HTTP triggered function has an "http" output binding.
+        SetupHttpOutputBinding(context);
     }
 }
