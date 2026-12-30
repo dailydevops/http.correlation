@@ -2,18 +2,17 @@
 
 [![Nuget](https://img.shields.io/nuget/v/NetEvolve.Http.Correlation.TestGenerator)](https://www.nuget.org/packages/NetEvolve.Http.Correlation.TestGenerator)
 
-Test-friendly implementation of `IHttpCorrelationIdProvider` with predictable correlation ID generation.
+Test-friendly implementation of `IHttpCorrelationIdProvider` which returns a constant, configurable correlation ID.
 
 ## Overview
 
-This package provides a deterministic correlation ID provider specifically designed for testing scenarios. It generates predictable, sequential correlation IDs that make test assertions easier and test output more readable.
+This package provides a deterministic correlation ID provider specifically designed for testing scenarios. It returns the same, configurable correlation ID on every call, which makes test assertions easier and test output more readable.
 
 ## Key Features
 
-- **Predictable IDs**: Generates sequential, deterministic correlation IDs
+- **Predictable IDs**: Returns a constant correlation ID on every call
 - **Test-Friendly**: Simplifies test assertions and debugging
-- **Configurable Format**: Customize ID format and prefix
-- **Reset Capability**: Reset counter between test runs
+- **Configurable Value**: Pass your own ID to `WithTestGenerator`
 - **Multi-Framework Support**: Compatible with .NET 10.0 and 11.0
 
 ## Installation
@@ -61,12 +60,12 @@ public class IntegrationTests : IClassFixture<WebApplicationFactory<Program>>
         // Assert
         response.Headers.Should().Contain(h => 
             h.Key == "X-Correlation-ID" && 
-            h.Value.First() == "test-00000001");
+            h.Value.First() == "Generated_Test_Id");
     }
 }
 ```
 
-### Custom Format
+### Custom ID
 
 Configure custom test ID:
 
@@ -77,7 +76,7 @@ services
 // Always generates: my-custom-test-id
 ```
 
-## ID Format
+## ID Value
 
 Default: `Generated_Test_Id`
 

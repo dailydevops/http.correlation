@@ -59,7 +59,7 @@ Monotonic ULID correlation ID provider powered by `ByteAether.Ulid`. Guarantees 
 #### NetEvolve.Http.Correlation.TestGenerator
 [![Nuget](https://img.shields.io/nuget/v/NetEvolve.Http.Correlation.TestGenerator)](https://www.nuget.org/packages/NetEvolve.Http.Correlation.TestGenerator)
 
-Predictable correlation ID provider for testing scenarios. Generates sequential, deterministic IDs for reliable unit and integration tests.
+Predictable correlation ID provider for testing scenarios. Returns a constant, configurable ID for reliable unit and integration tests.
 
 **[View Package Documentation →](https://github.com/dailydevops/http.correlation/blob/main/src/NetEvolve.Http.Correlation.TestGenerator/README.md)**
 
