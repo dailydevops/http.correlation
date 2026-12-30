@@ -6,8 +6,10 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 using NetEvolve.Http.Correlation;
+using NetEvolve.Http.Correlation.Abstractions;
 using TUnit.Assertions.Extensions;
 using TUnit.Core;
 
@@ -23,8 +25,26 @@ public class HttpCorrelationMiddlewareTests : TestBase
         using (Assert.Multiple())
         {
             _ = await Assert.That(result.Headers.Contains(CorrelationConstants.HeaderName1)).IsTrue();
-            _ = await Assert.That(result.Headers.GetValues(CorrelationConstants.HeaderName1)).IsNotEmpty();
+            var id = result.Headers.GetValues(CorrelationConstants.HeaderName1).First();
+            _ = await Assert.That(Guid.TryParseExact(id, "N", out _)).IsTrue();
         }
+    }
+
+    [Test]
+    public async Task UseHttpCorrelation_ProviderRemoved_FallsBackToTraceIdentifier(
+        CancellationToken cancellationToken = default
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var result = await RunAsync(
+                correlationBuilder: builder => builder.Services.RemoveAll<IHttpCorrelationIdProvider>(),
+                requestConfiguration: request => request.HttpContext.TraceIdentifier = "trace-id",
+                cancellationToken: cancellationToken
+            )
+            .ConfigureAwait(false);
+
+        _ = await Assert.That(result.Headers.GetValues(CorrelationConstants.HeaderName1).First()).IsEqualTo("trace-id");
     }
 
     [Test]

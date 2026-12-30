@@ -37,7 +37,14 @@ public class ServiceCollectionExtensionsTests
         using (Assert.Multiple())
         {
             _ = await Assert.That(result).IsTypeOf<HttpCorrelationBuilder>();
-            _ = await Assert.That(services.Count).IsEqualTo(2);
+            _ = await Assert.That(services.Count).IsEqualTo(3);
+            _ = await Assert
+                .That(
+                    services.Any(s =>
+                        s.ServiceType == typeof(IHttpCorrelationIdProvider) && s.Lifetime == ServiceLifetime.Singleton
+                    )
+                )
+                .IsTrue();
             _ = await Assert
                 .That(
                     services.Any(s =>
@@ -57,5 +64,27 @@ public class ServiceCollectionExtensionsTests
                 )
                 .IsTrue();
         }
+    }
+
+    [Test]
+    public async Task AddHttpCorrelation_WithoutGenerator_ProvidesGuidInNFormat()
+    {
+        using var provider = new ServiceCollection().AddHttpCorrelation().Services.BuildServiceProvider();
+
+        var id = provider.GetRequiredService<IHttpCorrelationIdProvider>().GenerateId();
+
+        _ = await Assert.That(Guid.TryParseExact(id, "N", out _)).IsTrue();
+    }
+
+    [Test]
+    public async Task AddHttpCorrelation_WithGeneratorThenAddAgain_KeepsSingleReplacedProvider()
+    {
+        var services = new ServiceCollection();
+
+        _ = services.AddHttpCorrelation().WithGuidV7Generator();
+        _ = services.AddHttpCorrelation();
+
+        var descriptor = services.Single(s => s.ServiceType == typeof(IHttpCorrelationIdProvider));
+        _ = await Assert.That(descriptor.ImplementationType!.Name).IsEqualTo("GuidV7CorrelationIdProvider");
     }
 }

@@ -5,8 +5,10 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 using NetEvolve.Http.Correlation;
+using NetEvolve.Http.Correlation.Abstractions;
 using TUnit.Assertions.Extensions;
 using TUnit.Core;
 
@@ -155,7 +157,7 @@ public class FunctionsCorrelationMiddlewareTests : TestBase
     }
 
     [Test]
-    public async Task UseHttpCorrelation_WithHeaderName2_WhitespaceValue_FallsBackToInvocationId()
+    public async Task UseHttpCorrelation_WithHeaderName2_WhitespaceValue_GeneratesId()
     {
         // Arrange / Act — both headers present but blank are treated as absent
         var result = await RunAsync(requestSetup: req =>
@@ -169,23 +171,35 @@ public class FunctionsCorrelationMiddlewareTests : TestBase
         using (Assert.Multiple())
         {
             _ = await Assert.That(result.NextCalled).IsTrue();
-            _ = await Assert.That(result.CorrelationId).IsEqualTo("test-invocation-id");
+            _ = await Assert.That(Guid.TryParseExact(result.CorrelationId, "N", out _)).IsTrue();
             _ = await Assert.That(result.HeaderName).IsEqualTo(CorrelationConstants.HeaderName1);
         }
     }
 
     [Test]
-    public async Task UseHttpCorrelation_WithoutGenerator_FallsBackToInvocationId()
+    public async Task UseHttpCorrelation_WithoutGenerator_GeneratesGuid()
     {
-        // Arrange / Act — no correlation header, no generator → falls back to InvocationId
+        // Arrange / Act — no correlation header, no generator → default GUID provider
         var result = await RunAsync(requestSetup: _ => { }).ConfigureAwait(false);
 
         // Assert
         using (Assert.Multiple())
         {
             _ = await Assert.That(result.NextCalled).IsTrue();
-            _ = await Assert.That(result.CorrelationId).IsEqualTo("test-invocation-id");
+            _ = await Assert.That(Guid.TryParseExact(result.CorrelationId, "N", out _)).IsTrue();
         }
+    }
+
+    [Test]
+    public async Task UseHttpCorrelation_ProviderRemoved_FallsBackToInvocationId()
+    {
+        var result = await RunAsync(
+                correlationBuilder: b => b.Services.RemoveAll<IHttpCorrelationIdProvider>(),
+                requestSetup: _ => { }
+            )
+            .ConfigureAwait(false);
+
+        _ = await Assert.That(result.CorrelationId).IsEqualTo("test-invocation-id");
     }
 
     [Test]

@@ -4,6 +4,7 @@ using System;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using NetEvolve.Http.Correlation.Abstractions;
+using NetEvolve.Http.Correlation.Generators;
 
 /// <summary>
 /// <see cref="IServiceCollection"/> Extensions for <see cref="HttpCorrelationMiddleware"/>.
@@ -11,7 +12,7 @@ using NetEvolve.Http.Correlation.Abstractions;
 public static class ServiceCollectionExtensions
 {
     /// <summary>
-    /// Enables the Http Correlation services.
+    /// Enables the Http Correlation services, with a GUID based <see cref="IHttpCorrelationIdProvider"/> as default.
     /// </summary>
     /// <param name="services">The <see cref="IServiceCollection"/> instance.</param>
     /// <returns>An <see cref="IHttpCorrelationBuilder"/> instance.</returns>
@@ -20,6 +21,8 @@ public static class ServiceCollectionExtensions
         ArgumentNullException.ThrowIfNull(services);
 
         services.AddHttpContextAccessor().TryAddScoped<IHttpCorrelationAccessor, HttpCorrelationAccessor>();
+
+        services.TryAddSingleton<IHttpCorrelationIdProvider, GuidCorrelationIdProvider>();
 
         return new HttpCorrelationBuilder(services);
     }

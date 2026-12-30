@@ -12,7 +12,7 @@ This package provides middleware and services to automatically handle correlatio
 
 - **Automatic Correlation ID Handling**: Reads and preserves correlation IDs from incoming HTTP requests
 - **Flexible Header Support**: Supports `X-Correlation-ID` (primary) and `X-Request-ID` (fallback)
-- **Configurable ID Generation**: Pluggable correlation ID providers with default Sequential GUID implementation
+- **Configurable ID Generation**: Pluggable correlation ID providers with a GUID implementation (32 hex digits) as default
 - **Response Headers**: Includes correlation ID in response headers
 - **Dependency Injection**: Seamless integration with Azure Functions DI container
 - **Multi-Framework Support**: Compatible with .NET 10.0 and 11.0
