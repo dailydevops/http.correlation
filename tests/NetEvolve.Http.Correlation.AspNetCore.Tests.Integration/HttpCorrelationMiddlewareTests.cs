@@ -23,7 +23,8 @@ public class HttpCorrelationMiddlewareTests : TestBase
         using (Assert.Multiple())
         {
             _ = await Assert.That(result.Headers.Contains(CorrelationConstants.HeaderName1)).IsTrue();
-            _ = await Assert.That(result.Headers.GetValues(CorrelationConstants.HeaderName1)).IsNotEmpty();
+            var id = result.Headers.GetValues(CorrelationConstants.HeaderName1).First();
+            _ = await Assert.That(Guid.TryParseExact(id, "N", out _)).IsTrue();
         }
     }
 
