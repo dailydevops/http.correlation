@@ -1,9 +1,12 @@
 ﻿namespace NetEvolve.Http.Correlation;
 
-internal static class CorrelationConstants
+/// <summary>
+/// Http header names used for correlation.
+/// </summary>
+public static class CorrelationConstants
 {
     /// <summary>
-    /// Http Header <em>X-Correlation-Id</em>
+    /// Http Header <em>X-Correlation-ID</em>
     /// </summary>
     public const string HeaderName1 = "X-Correlation-ID";
 

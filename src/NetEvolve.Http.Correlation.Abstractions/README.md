@@ -12,8 +12,7 @@ This package provides the foundational abstractions and interfaces for managing 
 
 - **Core Interfaces**: Defines `IHttpCorrelationIdProvider` and `IHttpCorrelationAccessor` contracts
 - **Standard Constants**: Provides `CorrelationConstants` with standard header names
-- **Generator Support**: Includes source generators for common correlation ID providers
-- **Framework Agnostic**: No dependencies on specific web frameworks
+- **Built-in Generators**: GUID and GUID v7 providers via `WithGuidGenerator()` and `WithGuidV7Generator()`
 - **Multi-Framework Support**: Compatible with .NET 10.0 and 11.0
 
 ## Installation
@@ -31,7 +30,7 @@ Interface for generating correlation IDs:
 ```csharp
 public interface IHttpCorrelationIdProvider
 {
-    string GenerateCorrelationId();
+    string GenerateId();
 }
 ```
 
@@ -42,7 +41,9 @@ Interface for accessing the current correlation ID:
 ```csharp
 public interface IHttpCorrelationAccessor
 {
-    string? CorrelationId { get; }
+    string CorrelationId { get; internal set; }
+
+    string HeaderName { get; internal set; }
 }
 ```
 
@@ -50,8 +51,8 @@ public interface IHttpCorrelationAccessor
 
 The `CorrelationConstants` class provides standard header names:
 
-- `CorrelationConstants.CorrelationIdHeaderName`: `"X-Correlation-ID"` (primary)
-- `CorrelationConstants.AlternativeHeaderName`: `"X-Request-ID"` (alternative)
+- `CorrelationConstants.HeaderName1`: `"X-Correlation-ID"` (primary)
+- `CorrelationConstants.HeaderName2`: `"X-Request-ID"` (alternative)
 
 ## Usage
 
@@ -71,7 +72,7 @@ This package is typically not used directly but serves as a dependency for imple
 
 ## Dependencies
 
-- None (pure abstractions)
+- `Microsoft.AspNetCore.App` (Framework Reference)
 
 ## License
 

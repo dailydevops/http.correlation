@@ -3,7 +3,7 @@
 using Microsoft.AspNetCore.Http;
 
 /// <summary>
-/// Provides Access to the current
+/// Provides access to the current correlation id and the header name it was taken from.
 /// </summary>
 public interface IHttpCorrelationAccessor
 {
