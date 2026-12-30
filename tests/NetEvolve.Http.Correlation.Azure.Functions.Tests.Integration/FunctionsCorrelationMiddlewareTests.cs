@@ -294,4 +294,21 @@ public class FunctionsCorrelationMiddlewareTests : TestBase
 
         _ = await Assert.That(result.CorrelationId).IsNotEqualTo(invalidId);
     }
+
+    [Test]
+    public async Task UseHttpCorrelation_WithDisabledResponseHeader_OmitsHeader()
+    {
+        var result = await RunAsync(
+                serviceBuilder: services =>
+                    services.AddHttpCorrelation(options => options.IncludeResponseHeader = false),
+                requestSetup: req => req.Headers.Add(CorrelationConstants.HeaderName1, "abc")
+            )
+            .ConfigureAwait(false);
+
+        using (Assert.Multiple())
+        {
+            _ = await Assert.That(result.CorrelationId).IsEqualTo("abc");
+            _ = await Assert.That(result.Response!.Headers.Contains(CorrelationConstants.HeaderName1)).IsFalse();
+        }
+    }
 }

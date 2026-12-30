@@ -290,4 +290,21 @@ public class HttpCorrelationMiddlewareTests : TestBase
 
         _ = await Assert.That(body).IsEqualTo(correlationId);
     }
+
+    [Test]
+    public async Task UseHttpCorrelation_WithDisabledResponseHeader_OmitsHeader(
+        CancellationToken cancellationToken = default
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var result = await RunAsync(
+                serviceBuilder: services =>
+                    services.AddHttpCorrelation(options => options.IncludeResponseHeader = false),
+                cancellationToken: cancellationToken
+            )
+            .ConfigureAwait(false);
+
+        _ = await Assert.That(result.Headers.Contains(CorrelationConstants.HeaderName1)).IsFalse();
+    }
 }

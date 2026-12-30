@@ -26,4 +26,23 @@ public static class ServiceCollectionExtensions
 
         return new HttpCorrelationBuilder(services);
     }
+
+    /// <summary>
+    /// Enables the Http Correlation services and configures their options.
+    /// </summary>
+    /// <param name="services">The <see cref="IServiceCollection"/> instance.</param>
+    /// <param name="configure">Configures the <see cref="HttpCorrelationOptions"/>.</param>
+    /// <returns>An <see cref="IHttpCorrelationBuilder"/> instance.</returns>
+    public static IHttpCorrelationBuilder AddHttpCorrelation(
+        this IServiceCollection services,
+        Action<HttpCorrelationOptions> configure
+    )
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        ArgumentNullException.ThrowIfNull(configure);
+
+        _ = services.Configure(configure);
+
+        return services.AddHttpCorrelation();
+    }
 }
