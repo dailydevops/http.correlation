@@ -44,10 +44,7 @@ internal sealed class FunctionsCorrelationMiddleware : IFunctionsWorkerMiddlewar
         // Scoped to this asynchronous flow: visible to everything the invocation awaits, gone once this method returns.
         CorrelationContext.Set(new CorrelationSnapshot(correlationId, usedHeaderName));
 
-        var scopeProperties = new Dictionary<string, object>(StringComparer.Ordinal)
-        {
-            { usedHeaderName, correlationId },
-        };
+        var scopeProperties = new KeyValuePair<string, object>[] { new(usedHeaderName, correlationId) };
 
         using (_logger.BeginScope(scopeProperties))
         {
