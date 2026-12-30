@@ -2,7 +2,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
@@ -12,6 +11,8 @@ using static CorrelationConstants;
 
 internal sealed class HttpCorrelationMiddleware
 {
+    private static readonly string[] _headerNames = [HeaderName1, HeaderName2];
+
     private readonly ILogger<HttpCorrelationMiddleware> _logger;
     private readonly RequestDelegate _next;
 
@@ -32,15 +33,20 @@ internal sealed class HttpCorrelationMiddleware
 
         context.TraceIdentifier = correlationId;
 
-        context.Response.OnStarting(() =>
-        {
-            if (!context.Response.Headers.ContainsKey(usedHeaderName))
+        // Static callback with explicit state: no closure and delegate allocation per request.
+        context.Response.OnStarting(
+            static state =>
             {
-                context.Response.Headers.Append(usedHeaderName, correlationId);
-            }
+                var (response, headerName, id) = ((HttpResponse, string, string))state;
+                if (!response.Headers.ContainsKey(headerName))
+                {
+                    response.Headers.Append(headerName, id);
+                }
 
-            return Task.CompletedTask;
-        });
+                return Task.CompletedTask;
+            },
+            (context.Response, usedHeaderName, correlationId)
+        );
 
         var accessor = context.RequestServices.GetService<IHttpCorrelationAccessor>()!;
         accessor.HeaderName = usedHeaderName;
@@ -48,10 +54,7 @@ internal sealed class HttpCorrelationMiddleware
         // Scoped to this asynchronous flow: visible to everything the request awaits, gone once this method returns.
         CorrelationContext.Set(new CorrelationSnapshot(correlationId, usedHeaderName));
 
-        var scopeProperties = new Dictionary<string, object>(StringComparer.Ordinal)
-        {
-            { usedHeaderName, correlationId },
-        };
+        var scopeProperties = new KeyValuePair<string, object>[] { new(usedHeaderName, correlationId) };
 
         using (_logger.BeginScope(scopeProperties))
         {
@@ -64,9 +67,10 @@ internal sealed class HttpCorrelationMiddleware
 
     private static bool GetIdFromHeader(HttpContext context, out string correlationId, out string usedHeaderName)
     {
-        foreach (var headerName in (string[])[HeaderName1, HeaderName2])
+        foreach (var headerName in _headerNames)
         {
-            var firstValue = context.Request.Headers[headerName].FirstOrDefault();
+            var values = context.Request.Headers[headerName];
+            var firstValue = values.Count > 0 ? values[0] : null;
             if (!string.IsNullOrWhiteSpace(firstValue))
             {
                 correlationId = firstValue;
