@@ -4,7 +4,7 @@ A comprehensive suite of NuGet packages for managing HTTP correlation IDs across
 
 ## Overview
 
-This library provides a complete solution for implementing correlation IDs in your .NET applications, making it easy to track requests across microservices, logs, and distributed systems. It follows industry best practices and supports modern .NET versions (8.0, 9.0, and 10.0).
+This library provides a complete solution for implementing correlation IDs in your .NET applications, making it easy to track requests across microservices, logs, and distributed systems. It follows industry best practices and supports modern .NET versions (10.0 and 11.0).
 
 ## Key Features
 
@@ -14,7 +14,6 @@ This library provides a complete solution for implementing correlation IDs in yo
 - **Flexible ID Generation**: Pluggable providers (GUID, GUID v7, standard ULID, strictly monotonic ByteAether ULID, or custom)
 - **Test-Friendly**: Dedicated test provider for predictable correlation IDs
 - **Modern .NET**: Full support for .NET 10.0 and 11.0
-- **Source Generators**: Compile-time generation for optimal performance
 
 ## Packages
 
