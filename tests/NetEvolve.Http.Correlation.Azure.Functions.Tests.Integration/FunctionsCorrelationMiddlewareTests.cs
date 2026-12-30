@@ -244,4 +244,24 @@ public class FunctionsCorrelationMiddlewareTests : TestBase
                 new Dictionary<string, object>(StringComparer.Ordinal) { [headerName] = testCorrelationId }
             );
     }
+
+    [Test]
+    [Arguments("")]
+    [Arguments("   ")]
+    [Arguments("   ,def")]
+    public async Task UseHttpCorrelation_WithBlankHeaderName1_FallsBackToHeaderName2(string headerValues)
+    {
+        var result = await RunAsync(requestSetup: req =>
+            {
+                req.Headers.Add(CorrelationConstants.HeaderName1, headerValues.Split(','));
+                req.Headers.Add(CorrelationConstants.HeaderName2, "abc");
+            })
+            .ConfigureAwait(false);
+
+        using (Assert.Multiple())
+        {
+            _ = await Assert.That(result.CorrelationId).IsEqualTo("abc");
+            _ = await Assert.That(result.HeaderName).IsEqualTo(CorrelationConstants.HeaderName2);
+        }
+    }
 }
