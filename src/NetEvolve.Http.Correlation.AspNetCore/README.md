@@ -15,7 +15,7 @@ This package provides middleware and services to automatically handle correlatio
 - **Configurable ID Generation**: Pluggable correlation ID providers with default Sequential GUID implementation
 - **Response Headers**: Optionally includes correlation ID in response headers
 - **Dependency Injection**: Seamless integration with ASP.NET Core DI container
-- **Multi-Framework Support**: Compatible with .NET 8.0, 9.0, and 10.0
+- **Multi-Framework Support**: Compatible with .NET 10.0 and 11.0
 
 ## Installation
 

@@ -48,7 +48,6 @@ public class HttpCorrelationMiddlewareTests : TestBase
         }
     }
 
-#if NET9_0_OR_GREATER
     [Test]
     public async Task UseHttpCorrelation_WithGuidV7Generator_Expected(CancellationToken cancellationToken = default)
     {
@@ -67,7 +66,6 @@ public class HttpCorrelationMiddlewareTests : TestBase
             _ = await Assert.That(Guid.TryParse(values.First(), out _)).IsTrue();
         }
     }
-#endif
 
     [Test]
     public async Task UseHttpCorrelation_WithHeaderName1_Expected(CancellationToken cancellationToken = default)

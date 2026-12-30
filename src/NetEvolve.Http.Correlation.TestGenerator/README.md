@@ -14,7 +14,7 @@ This package provides a deterministic correlation ID provider specifically desig
 - **Test-Friendly**: Simplifies test assertions and debugging
 - **Configurable Format**: Customize ID format and prefix
 - **Reset Capability**: Reset counter between test runs
-- **Multi-Framework Support**: Compatible with .NET 8.0, 9.0, and 10.0
+- **Multi-Framework Support**: Compatible with .NET 10.0 and 11.0
 
 ## Installation
 

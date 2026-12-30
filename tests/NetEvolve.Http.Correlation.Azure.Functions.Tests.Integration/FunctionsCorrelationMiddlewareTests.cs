@@ -204,7 +204,6 @@ public class FunctionsCorrelationMiddlewareTests : TestBase
         }
     }
 
-#if NET9_0_OR_GREATER
     [Test]
     public async Task UseHttpCorrelation_WithGuidV7Generator_GeneratesId()
     {
@@ -220,7 +219,6 @@ public class FunctionsCorrelationMiddlewareTests : TestBase
             _ = await Assert.That(Guid.TryParse(result.CorrelationId, out _)).IsTrue();
         }
     }
-#endif
 
     [Test]
     [Arguments(CorrelationConstants.HeaderName1)]

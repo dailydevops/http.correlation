@@ -52,7 +52,6 @@ public class HttpCorrelationBuilderExtensionsTests
         }
     }
 
-#if NET9_0_OR_GREATER
     [Test]
     public async Task WithGuidV7Generator_BuilderNull_ThrowsArgumentNullException()
     {
@@ -94,5 +93,4 @@ public class HttpCorrelationBuilderExtensionsTests
             _ = await Assert.That(services.Count).IsEqualTo(1);
         }
     }
-#endif
 }

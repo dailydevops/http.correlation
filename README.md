@@ -13,7 +13,7 @@ This library provides a complete solution for implementing correlation IDs in yo
 - **HTTP Client Integration**: Automatic correlation ID forwarding in outgoing requests
 - **Flexible ID Generation**: Pluggable providers (GUID, GUID v7, standard ULID, strictly monotonic ByteAether ULID, or custom)
 - **Test-Friendly**: Dedicated test provider for predictable correlation IDs
-- **Modern .NET**: Full support for .NET 8.0, 9.0, and 10.0
+- **Modern .NET**: Full support for .NET 10.0 and 11.0
 - **Source Generators**: Compile-time generation for optimal performance
 
 ## Packages

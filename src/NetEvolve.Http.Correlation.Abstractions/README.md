@@ -14,7 +14,7 @@ This package provides the foundational abstractions and interfaces for managing 
 - **Standard Constants**: Provides `CorrelationConstants` with standard header names
 - **Generator Support**: Includes source generators for common correlation ID providers
 - **Framework Agnostic**: No dependencies on specific web frameworks
-- **Multi-Framework Support**: Compatible with .NET 8.0, 9.0, and 10.0
+- **Multi-Framework Support**: Compatible with .NET 10.0 and 11.0
 
 ## Installation
 
