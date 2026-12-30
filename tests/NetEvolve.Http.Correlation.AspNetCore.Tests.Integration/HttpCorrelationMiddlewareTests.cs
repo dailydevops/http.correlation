@@ -191,4 +191,32 @@ public class HttpCorrelationMiddlewareTests : TestBase
                 .IsNotNullOrEmpty();
         }
     }
+
+    [Test]
+    [Arguments("", "abc")]
+    [Arguments("   ", "abc")]
+    [Arguments("   ,def", "abc")]
+    public async Task UseHttpCorrelation_WithBlankHeaderName1_FallsBackToHeaderName2(
+        string headerValues,
+        string expected,
+        CancellationToken cancellationToken = default
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var result = await RunAsync(
+                requestConfiguration: request =>
+                {
+                    request.Headers[CorrelationConstants.HeaderName1] = headerValues.Split(',');
+                    request.Headers[CorrelationConstants.HeaderName2] = expected;
+                },
+                requestPath: InvokePath,
+                cancellationToken: cancellationToken
+            )
+            .ConfigureAwait(false);
+
+        var body = await result.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+
+        _ = await Assert.That(body).IsEqualTo(expected);
+    }
 }

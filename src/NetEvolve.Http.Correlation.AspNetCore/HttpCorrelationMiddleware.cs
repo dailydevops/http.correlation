@@ -7,7 +7,6 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Primitives;
 using NetEvolve.Http.Correlation.Abstractions;
 using static CorrelationConstants;
 
@@ -26,13 +25,7 @@ internal sealed class HttpCorrelationMiddleware
     {
         ArgumentNullException.ThrowIfNull(context);
 
-        string? correlationId = null;
-        if (GetIdFromHeader(context, out var idValues, out var usedHeaderName))
-        {
-            correlationId = idValues.FirstOrDefault();
-        }
-
-        if (string.IsNullOrWhiteSpace(correlationId))
+        if (!GetIdFromHeader(context, out var correlationId, out var usedHeaderName))
         {
             correlationId = GeneratedId(context);
         }
@@ -69,28 +62,21 @@ internal sealed class HttpCorrelationMiddleware
     private static string GeneratedId(HttpContext context) =>
         context.RequestServices.GetService<IHttpCorrelationIdProvider>()?.GenerateId() ?? context.TraceIdentifier;
 
-    private static bool GetIdFromHeader(HttpContext context, out StringValues correlationId, out string usedHeaderName)
+    private static bool GetIdFromHeader(HttpContext context, out string correlationId, out string usedHeaderName)
     {
+        foreach (var headerName in (string[])[HeaderName1, HeaderName2])
+        {
+            var firstValue = context.Request.Headers[headerName].FirstOrDefault();
+            if (!string.IsNullOrWhiteSpace(firstValue))
+            {
+                correlationId = firstValue;
+                usedHeaderName = headerName;
+                return true;
+            }
+        }
+
+        correlationId = string.Empty;
         usedHeaderName = HeaderName1;
-
-        if (
-            context.Request.Headers.TryGetValue(HeaderName1, out correlationId)
-            && !StringValues.IsNullOrEmpty(correlationId)
-        )
-        {
-            return true;
-        }
-
-        if (
-            context.Request.Headers.TryGetValue(HeaderName2, out correlationId)
-            && !StringValues.IsNullOrEmpty(correlationId)
-        )
-        {
-            usedHeaderName = HeaderName2;
-            return true;
-        }
-
-        correlationId = default;
 
         return false;
     }
