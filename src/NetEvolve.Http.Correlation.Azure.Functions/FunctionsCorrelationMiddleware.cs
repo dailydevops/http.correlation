@@ -77,7 +77,7 @@ internal sealed class FunctionsCorrelationMiddleware : IFunctionsWorkerMiddlewar
         if (httpRequestData.Headers.TryGetValues(HeaderName1, out var headerValues1))
         {
             var firstValue = headerValues1.FirstOrDefault();
-            if (!string.IsNullOrWhiteSpace(firstValue))
+            if (CorrelationIdValidator.IsValid(firstValue))
             {
                 correlationId = firstValue;
                 return true;
@@ -87,7 +87,7 @@ internal sealed class FunctionsCorrelationMiddleware : IFunctionsWorkerMiddlewar
         if (httpRequestData.Headers.TryGetValues(HeaderName2, out var headerValues2))
         {
             var firstValue = headerValues2.FirstOrDefault();
-            if (!string.IsNullOrWhiteSpace(firstValue))
+            if (CorrelationIdValidator.IsValid(firstValue))
             {
                 correlationId = firstValue;
                 usedHeaderName = HeaderName2;

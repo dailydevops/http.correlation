@@ -88,6 +88,13 @@ public class MyFunction
 }
 ```
 
+### Incoming Correlation ID Validation
+
+Incoming values of `X-Correlation-ID` and `X-Request-ID` are only accepted if they are not blank, at most 256
+characters long and consist of printable ASCII characters (`0x20` to `0x7E`). Otherwise the header is treated as
+absent: the next header is checked, and if none is valid, a new correlation ID is generated. If a header has
+multiple values, only the first one is considered.
+
 ## Related Packages
 
 - **[NetEvolve.Http.Correlation.Abstractions](https://www.nuget.org/packages/NetEvolve.Http.Correlation.Abstractions)** - Core abstractions and interfaces

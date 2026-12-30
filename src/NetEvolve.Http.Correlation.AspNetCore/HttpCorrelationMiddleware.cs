@@ -71,7 +71,7 @@ internal sealed class HttpCorrelationMiddleware
         {
             var values = context.Request.Headers[headerName];
             var firstValue = values.Count > 0 ? values[0] : null;
-            if (!string.IsNullOrWhiteSpace(firstValue))
+            if (CorrelationIdValidator.IsValid(firstValue))
             {
                 correlationId = firstValue;
                 usedHeaderName = headerName;
