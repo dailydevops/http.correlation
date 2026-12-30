@@ -26,7 +26,6 @@ public static class HttpCorrelationBuilderExtensions
         return builder;
     }
 
-#if NET9_0_OR_GREATER
     /// <summary>
     /// Adds a <see cref="GuidV7CorrelationIdProvider"/>.
     /// </summary>
@@ -42,5 +41,4 @@ public static class HttpCorrelationBuilderExtensions
 
         return builder;
     }
-#endif
 }

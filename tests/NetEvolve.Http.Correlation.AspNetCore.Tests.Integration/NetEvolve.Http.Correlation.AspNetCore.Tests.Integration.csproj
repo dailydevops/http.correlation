@@ -1,18 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFrameworks>$(_TargetFrameworks)</TargetFrameworks>
-    <UseAppHost Condition="'$(TargetFramework)' != 'net10.0'">false</UseAppHost>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.TestHost" />
     <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
     <PackageReference Include="NetEvolve.Extensions.TUnit" />
     <PackageReference Include="TUnit" />
-  </ItemGroup>
-  <ItemGroup Condition="'$(TargetFramework)' != 'net10.0'">
-    <!-- NetEvolve.Extensions.TUnit 4 pulls the netstandard2.0 build of System.Diagnostics.DiagnosticSource 11, which shadows the
-         shared framework version and breaks ASP.NET Core's HostingMetrics on net8.0/net9.0. Use the framework assembly. -->
-    <PackageReference Include="System.Diagnostics.DiagnosticSource" ExcludeAssets="runtime" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\NetEvolve.Http.Correlation.AspNetCore\NetEvolve.Http.Correlation.AspNetCore.csproj" />

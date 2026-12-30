@@ -14,7 +14,7 @@ This package provides a `DelegatingHandler` implementation that automatically ad
 - **Context-Aware**: Reads the correlation ID and header of the request currently in flight, per call
 - **Flexible Header Support**: Supports `X-Correlation-ID` (primary) and `X-Request-ID` (alternative)
 - **Seamless Integration**: Works with `IHttpClientFactory` and `HttpClientBuilder`
-- **Multi-Framework Support**: Compatible with .NET 8.0, 9.0, and 10.0
+- **Multi-Framework Support**: Compatible with .NET 10.0 and 11.0
 
 ## Installation
 

@@ -14,7 +14,7 @@ This package provides a ULID (Universally Unique Lexicographically Sortable Iden
 - **High Entropy**: 128-bit identifiers with 80 bits of randomness.
 - **URL-Safe**: Base32-encoded string representation.
 - **Efficient & Lock-Free**: Uses ByteAether's lock-free CAS operations for high-throughput, thread-safe monotonic generation.
-- **Multi-Framework Support**: Compatible with .NET 8.0, 9.0, and 10.0.
+- **Multi-Framework Support**: Compatible with .NET 10.0 and 11.0.
 
 ## Installation
 

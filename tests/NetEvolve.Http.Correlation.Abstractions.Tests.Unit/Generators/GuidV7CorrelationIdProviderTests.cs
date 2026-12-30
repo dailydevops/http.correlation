@@ -1,5 +1,4 @@
-﻿#if NET9_0_OR_GREATER
-namespace NetEvolve.Http.Correlation.Abstractions.Tests.Unit.Generators;
+﻿namespace NetEvolve.Http.Correlation.Abstractions.Tests.Unit.Generators;
 
 using System;
 using System.Threading.Tasks;
@@ -22,4 +21,3 @@ public sealed class GuidV7CorrelationIdProviderTests
         _ = await Assert.That(guid.Version).IsEqualTo(7);
     }
 }
-#endif
