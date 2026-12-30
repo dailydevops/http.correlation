@@ -74,6 +74,24 @@ public class FunctionsCorrelationMiddlewareTests : TestBase
     }
 
     [Test]
+    public async Task UseHttpCorrelation_WithMultiOutputBinding_AddsCorrelationHeader()
+    {
+        // Arrange
+        var testCorrelationId = Guid.NewGuid().ToString("N");
+
+        // Act
+        var result = await RunAsync(
+                requestSetup: req => req.Headers.Add(CorrelationConstants.HeaderName1, testCorrelationId),
+                multiOutput: true
+            )
+            .ConfigureAwait(false);
+
+        // Assert
+        var values = result.Response!.Headers.GetValues(CorrelationConstants.HeaderName1);
+        _ = await Assert.That(values).IsEquivalentTo([testCorrelationId]);
+    }
+
+    [Test]
     public async Task UseHttpCorrelation_WithExistingResponseHeader_DoesNotOverwrite()
     {
         // Arrange
@@ -296,12 +314,15 @@ public class FunctionsCorrelationMiddlewareTests : TestBase
     }
 
     [Test]
-    public async Task UseHttpCorrelation_WithDisabledResponseHeader_OmitsHeader()
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task UseHttpCorrelation_WithDisabledResponseHeader_OmitsHeader(bool multiOutput)
     {
         var result = await RunAsync(
                 serviceBuilder: services =>
                     services.AddHttpCorrelation(options => options.IncludeResponseHeader = false),
-                requestSetup: req => req.Headers.Add(CorrelationConstants.HeaderName1, "abc")
+                requestSetup: req => req.Headers.Add(CorrelationConstants.HeaderName1, "abc"),
+                multiOutput: multiOutput
             )
             .ConfigureAwait(false);
 

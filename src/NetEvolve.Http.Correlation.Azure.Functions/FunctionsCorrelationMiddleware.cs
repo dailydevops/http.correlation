@@ -52,12 +52,9 @@ internal sealed class FunctionsCorrelationMiddleware : IFunctionsWorkerMiddlewar
             await next(context).ConfigureAwait(false);
 
             // Add correlation ID to response headers after function execution
-            var httpResponseData = context.GetInvocationResult().Value as HttpResponseData;
-            if (
-                httpResponseData is not null
-                && IncludeResponseHeader(context)
-                && !httpResponseData.Headers.Contains(usedHeaderName)
-            )
+            // Covers a plain HttpResponseData result as well as the "http" output of a multi-output binding.
+            var httpResponseData = IncludeResponseHeader(context) ? context.GetHttpResponseData() : null;
+            if (httpResponseData is not null && !httpResponseData.Headers.Contains(usedHeaderName))
             {
                 httpResponseData.Headers.Add(usedHeaderName, correlationId);
             }
